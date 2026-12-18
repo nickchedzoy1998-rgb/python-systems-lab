@@ -15,11 +15,14 @@ def find_project_root(start_directory: Path) -> Path:
 
 
 def test_cli_rejects_invalid_csv() -> None:
+    root = find_project_root(Path(__file__).resolve().parent)
+    
     # Execute CLI
     result = subprocess.run(
         [sys.executable, "-m", "python_systems_lab.guided_integrations.csv_cli.cli", "TestFiles/test_file.csv"],
         capture_output=True,
-        text=True
+        text=True,
+        cwd=root
     )
 
     assert result.stdout == ''
@@ -28,7 +31,7 @@ def test_cli_rejects_invalid_csv() -> None:
     print(repr(result.stderr))
 
 def test_cli_accepts_valid_csv() -> None:
-    root = find_project_root(Path(__file__).resolve())
+    root = find_project_root(Path(__file__).resolve().parent)
 
     result = subprocess.run(
         [sys.executable, "-m", "python_systems_lab.guided_integrations.csv_cli.cli", "TestFiles/transactions.csv"], 
@@ -41,8 +44,5 @@ def test_cli_accepts_valid_csv() -> None:
     assert result.stderr == ''
     assert result.returncode == 0
 
-if __name__ == '__main__':
-    start_directory = Path(__file__).resolve()
-
-    print(find_project_root(start_directory=start_directory))
+#
     
