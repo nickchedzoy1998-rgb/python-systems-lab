@@ -1,5 +1,18 @@
 import subprocess
 import sys
+from pathlib import Path
+
+def find_project_root(start_directory: Path) -> Path:
+    candidates = list(start_directory.parents)
+    candidates.insert(0, start_directory)
+
+    for cand_dir in candidates:
+        pyproject_path = cand_dir / "pyproject.toml"
+        if pyproject_path.is_file():
+            return cand_dir
+            
+    raise FileNotFoundError('Could not find file pyproject.toml')
+
 
 def test_cli_rejects_invalid_csv() -> None:
     # Execute CLI
@@ -14,20 +27,22 @@ def test_cli_rejects_invalid_csv() -> None:
     assert result.returncode == 1
     print(repr(result.stderr))
 
-def test_cli_accepts_valid_csv():
+def test_cli_accepts_valid_csv() -> None:
+    root = find_project_root(Path(__file__).resolve())
+
     result = subprocess.run(
         [sys.executable, "-m", "python_systems_lab.guided_integrations.csv_cli.cli", "TestFiles/transactions.csv"], 
         capture_output=True,
-        text=True
+        text=True,
+        cwd=root
     )
 
     assert result.stdout == 'Successfully validated and loaded 3 rows.\n'
     assert result.stderr == ''
     assert result.returncode == 0
 
-    print(f'STDOUT: {repr(result.stdout)}')
-    print(f'STDERR{repr(result.stderr)}')
-    print(f'RETURN CODE {repr(result.returncode)}')
+if __name__ == '__main__':
+    start_directory = Path(__file__).resolve()
 
-if __name__ == "__main__":
-    test_cli_accepts_valid_csv()
+    print(find_project_root(start_directory=start_directory))
+    
